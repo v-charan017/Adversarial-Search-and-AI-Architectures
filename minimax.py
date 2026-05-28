@@ -1,0 +1,75 @@
+import json
+
+def check_terminal(board):
+    win_paths = [(0,1,2), (3,4,5), (6,7,8), (0,3,6), (1,4,7), (2,5,8), (0,4,8), (2,4,6)]
+    for a, b, c in win_paths:
+        if board[a] == board[b] == board[c] and board[a] != ' ':
+            return board[a]
+    if ' ' not in board:
+        return 'Draw'
+    return None
+
+def minimax(board, is_maximizing):
+    result = check_terminal(board)
+    if result == 'X':
+        return 1
+    if result == 'O':
+        return -1
+    if result == 'Draw':
+        return 0
+
+    if is_maximizing:
+        best_score = -float('inf')
+        for i in range(9):
+            if board[i] == ' ':
+                board[i] = 'X'
+                score = minimax(board, False)
+                board[i] = ' '
+                best_score = max(score, best_score)
+        return best_score
+    else:
+        best_score = float('inf')
+        for i in range(9):
+            if board[i] == ' ':
+                board[i] = 'O'
+                score = minimax(board, True)
+                board[i] = ' '
+                best_score = min(score, best_score)
+        return best_score
+
+def find_best_move(board):
+    best_score = -float('inf')
+    best_move = -1
+    for i in range(9):
+        if board[i] == ' ':
+            board[i] = 'X'
+            score = minimax(board, False)
+            board[i] = ' '
+            if score > best_score:
+                best_score, best_move = score, i
+    return best_move
+
+def print_board(board):
+    for i in range(9):
+        if board[i] == ' ':
+            print(f"{i}", end=" ")
+        else:
+            print(board[i], end=" ")
+        if (i+1)%3 == 0:
+            print()
+
+def load_test_cases(filepath="boards.json"):
+    with open(filepath, 'r') as file:
+        return json.load(file)
+
+if __name__ == "__main__":
+
+    test_cases = load_test_cases("boards.json")
+    for test_name, test_data in test_cases.items():
+        board = test_data["board"]
+        
+        print(f"{test_name}:")
+        print_board(board)
+        
+        best_move = find_best_move(board)
+        print(f"Minimax chose move: {best_move}\n")
